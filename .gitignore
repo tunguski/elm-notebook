@@ -3,3 +3,5 @@ elm-stuff/
 public/
 *.tmp
 report.json
+git-deps/
+elm.vendored.local.json

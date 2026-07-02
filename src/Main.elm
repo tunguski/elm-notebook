@@ -49,5 +49,7 @@ main =
 
                     else
                         Nothing
+            , toHash = \_ -> ""
+            , fromHash = \_ -> Nothing
             }
         }

@@ -1,0 +1,25 @@
+{
+    "dependencies": [
+        {
+            "name": "elm-workspace",
+            "repo": "https://github.com/tunguski/elm-workspace.git",
+            "ref": "master",
+            "source": "src",
+            "exclude": ["Main.elm"]
+        },
+        {
+            "name": "elm-editor",
+            "repo": "https://github.com/tunguski/elm-editor.git",
+            "ref": "master",
+            "source": "src",
+            "include": ["Eval.elm", "Eval/**", "Lang.elm", "Lexer.elm", "Parser.elm", "CodeEditor.elm", "Highlight.elm"]
+        },
+        {
+            "name": "elm-svg",
+            "repo": "https://github.com/tunguski/elm-svg.git",
+            "ref": "master",
+            "source": "src",
+            "include": ["Chart.elm", "Scale.elm", "Stat.elm", "Arc.elm", "Path.elm", "Curve.elm", "Layout.elm"]
+        }
+    ]
+}
