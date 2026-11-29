@@ -16,6 +16,7 @@ in `Main` is now [`NbMsg`](#NbMsg) handled here.
 
 -}
 
+import Default
 import Dict exposing (Dict)
 import Field exposing (Field)
 import Html exposing (Html, button, div, h4, input, label, li, p, section, span, strong, text, ul)
@@ -100,7 +101,7 @@ type alias RefDraft =
 {-| A blank reference-authoring draft. -}
 emptyRefDraft : RefDraft
 emptyRefDraft =
-    { binding = "", docId = "", step = "" }
+    Default.value (derive Default.Default RefDraft)
 
 
 {-| Per-cell interactive-table state: the sort column + direction, the row filter, and whether the
@@ -111,7 +112,7 @@ type alias TableState =
 
 defaultTable : TableState
 defaultTable =
-    { sortCol = Nothing, desc = False, filter = "", expanded = False }
+    Default.value (derive Default.Default TableState)
 
 
 tableOf : Int -> NbDoc -> TableState

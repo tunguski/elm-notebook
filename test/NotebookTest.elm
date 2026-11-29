@@ -12,6 +12,7 @@ every shipped lesson is executed through a real kernel and asserted to run clean
 -}
 
 import Expect exposing (Expectation)
+import Fuzz.Generic as FuzzG
 import Lang exposing (Value(..))
 import Notebook.Cell as Cell exposing (Cell, CellKind(..), Output(..))
 import Notebook.Chart as NbChart
@@ -244,6 +245,19 @@ serializeTests =
                         Serialize.decode (Serialize.encode doc)
                 in
                 Expect.equal (Ok doc.refs) (Result.map .refs restored)
+        , Test.fuzz (FuzzG.toFuzzer (derive FuzzG.Fuzzer Cell.InputSpec))
+            "any InputSpec round-trips through Serialize"
+            (\spec ->
+                let
+                    doc =
+                        Doc.empty |> Doc.appendInput spec
+
+                    restored =
+                        Serialize.decode (Serialize.encode doc)
+                            |> Result.map (\d -> List.filterMap .input d.cells)
+                in
+                Expect.equal (Ok [ spec ]) restored
+            )
         ]
 
 

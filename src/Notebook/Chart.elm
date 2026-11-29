@@ -16,6 +16,7 @@ bins it for a histogram); the SVG drawing is elm-svg's job.
 -}
 
 import Chart
+import Enum
 import Html exposing (Html)
 import Lang exposing (Value(..))
 import Notebook.Value as Value
@@ -40,42 +41,20 @@ type ChartKind
     | Bubble
 
 
+chartKindEnum : Enum.Enum ChartKind
+chartKindEnum =
+    derive Enum.Enum ChartKind
+
+
 {-| A short label for a chart kind. -}
 label : ChartKind -> String
 label kind =
     case kind of
-        Bar ->
-            "Bar"
-
-        Line ->
-            "Line"
-
-        Scatter ->
-            "Scatter"
-
-        Histogram ->
-            "Histogram"
-
         MultiLine ->
             "Lines"
 
-        Box ->
-            "Box"
-
-        Trend ->
-            "Trend"
-
-        Pie ->
-            "Pie"
-
-        Area ->
-            "Area"
-
-        Stacked ->
-            "Stacked"
-
-        Bubble ->
-            "Bubble"
+        _ ->
+            Enum.toString chartKindEnum kind
 
 
 {-| Can this value be charted at all? -}
