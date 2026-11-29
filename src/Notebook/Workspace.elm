@@ -17,6 +17,7 @@ in `Main` is now [`NbMsg`](#NbMsg) handled here.
 -}
 
 import Dict exposing (Dict)
+import Field exposing (Field)
 import Html exposing (Html, button, div, h4, input, label, li, p, section, span, strong, text, ul)
 import Html.Attributes as HA
 import Html.Events as HE
@@ -88,12 +89,16 @@ type alias NbDoc =
     , lesson : String
     , stale : Set Int
     , refData : Dict String Table
-    , refDraft : { binding : String, docId : String, step : String }
+    , refDraft : RefDraft
     }
 
 
+type alias RefDraft =
+    { binding : String, docId : String, step : String }
+
+
 {-| A blank reference-authoring draft. -}
-emptyRefDraft : { binding : String, docId : String, step : String }
+emptyRefDraft : RefDraft
 emptyRefDraft =
     { binding = "", docId = "", step = "" }
 
@@ -223,6 +228,29 @@ updateClause i f clauses =
         clauses
 
 
+setFlag : Field NbDoc (Set Int) -> Int -> Bool -> NbDoc -> NbDoc
+setFlag field id flag =
+    Field.modify field
+        (if flag then
+            Set.insert id
+
+         else
+            Set.remove id
+        )
+
+
+toggleSet : Field NbDoc (Set Int) -> Int -> NbDoc -> NbDoc
+toggleSet field id =
+    Field.modify field
+        (\s ->
+            if Set.member id s then
+                Set.remove id s
+
+            else
+                Set.insert id s
+        )
+
+
 removeAt : Int -> List a -> List a
 removeAt i xs =
     List.indexedMap (\j x -> ( j, x )) xs
@@ -337,7 +365,7 @@ type NbMsg
     | SetInputName Int String
     | SetInputControl Int String
     | CopyToWorkspaceRequested
-    | SetRefField String String
+    | SetRefField (Field RefDraft String) String
     | AddRef
     | RemoveRef Int
 
@@ -875,34 +903,13 @@ step msg nb =
                     { nb | palette = Nothing }
 
         ToggleHeat id flag ->
-            { nb
-                | heats =
-                    if flag then
-                        Set.insert id nb.heats
-
-                    else
-                        Set.remove id nb.heats
-            }
+            setFlag #heats id flag nb
 
         ToggleBars id flag ->
-            { nb
-                | dataBars =
-                    if flag then
-                        Set.insert id nb.dataBars
-
-                    else
-                        Set.remove id nb.dataBars
-            }
+            setFlag #dataBars id flag nb
 
         ToggleFooter id flag ->
-            { nb
-                | footers =
-                    if flag then
-                        Set.insert id nb.footers
-
-                    else
-                        Set.remove id nb.footers
-            }
+            setFlag #footers id flag nb
 
         ToggleColumn id col ->
             let
@@ -931,20 +938,13 @@ step msg nb =
             { nb | paste = Nothing }
 
         ToggleReport ->
-            { nb | report = not nb.report }
+            Field.modify #report not nb
 
         ToggleTheme ->
-            { nb | dark = not nb.dark }
+            Field.modify #dark not nb
 
         FoldSection id ->
-            { nb
-                | foldedSections =
-                    if Set.member id nb.foldedSections then
-                        Set.remove id nb.foldedSections
-
-                    else
-                        Set.insert id nb.foldedSections
-            }
+            toggleSet #foldedSections id nb
 
         OpenFind ->
             { nb | find = Just ( "", "" ) }
@@ -971,14 +971,7 @@ step msg nb =
             { nb | doc = nb.doc |> Doc.append Code snippet |> Doc.runAll }
 
         ToggleFold id ->
-            { nb
-                | folded =
-                    if Set.member id nb.folded then
-                        Set.remove id nb.folded
-
-                    else
-                        Set.insert id nb.folded
-            }
+            toggleSet #folded id nb
 
         DuplicateCell id ->
             { nb | doc = Doc.duplicate id nb.doc |> Doc.runAll }
@@ -1121,23 +1114,8 @@ step msg nb =
             -- handled by the host (see Main), which copies this notebook into the workspace
             nb
 
-        SetRefField which value ->
-            let
-                d =
-                    nb.refDraft
-
-                d2 =
-                    case which of
-                        "binding" ->
-                            { d | binding = value }
-
-                        "docId" ->
-                            { d | docId = value }
-
-                        _ ->
-                            { d | step = value }
-            in
-            { nb | refDraft = d2 }
+        SetRefField field value ->
+            { nb | refDraft = field.set value nb.refDraft }
 
         AddRef ->
             let
@@ -1306,9 +1284,9 @@ docRefsPanel nb =
           else
             ul [ HA.class "nb-refs-list" ] (List.indexedMap refRow nb.doc.refs)
         , div [ HA.class "nb-refs-form" ]
-            [ input [ HA.class "nb-ref-in", HA.placeholder "binding", HA.value d.binding, HE.onInput (SetRefField "binding") ] []
-            , input [ HA.class "nb-ref-in", HA.placeholder "document id", HA.value d.docId, HE.onInput (SetRefField "docId") ] []
-            , input [ HA.class "nb-ref-in", HA.placeholder "step id / A1:C10 (blank = whole)", HA.value d.step, HE.onInput (SetRefField "step") ] []
+            [ input [ HA.class "nb-ref-in", HA.placeholder "binding", HA.value d.binding, HE.onInput (SetRefField #binding) ] []
+            , input [ HA.class "nb-ref-in", HA.placeholder "document id", HA.value d.docId, HE.onInput (SetRefField #docId) ] []
+            , input [ HA.class "nb-ref-in", HA.placeholder "step id / A1:C10 (blank = whole)", HA.value d.step, HE.onInput (SetRefField #step) ] []
             , button [ HA.class "nb-ref-add", HE.onClick AddRef ] [ text "Add reference" ]
             ]
         , h4 [ HA.class "nb-panel-title" ] [ text "This notebook's steps" ]

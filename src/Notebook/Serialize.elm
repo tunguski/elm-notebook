@@ -9,6 +9,7 @@ consistent with the source.
 
 -}
 
+import Json.Codec as JC
 import Json.Decode as D
 import Json.Encode as E
 import Notebook.Cell as Cell exposing (Cell, CellKind(..), Control(..), InputSpec)
@@ -53,13 +54,19 @@ encodeCell cell =
                     E.object [ ( "id", E.int cell.id ), ( "kind", E.string "code" ), ( "source", E.string cell.source ) ]
 
 
+controlCodec : JC.Codec Control
+controlCodec =
+    JC.custom encodeControl controlDecoder
+
+
+inputCodec : JC.CodecOf InputSpec
+inputCodec =
+    derive JC.CodecOf InputSpec using [ controlCodec ]
+
+
 encodeInput : InputSpec -> E.Value
-encodeInput spec =
-    E.object
-        [ ( "name", E.string spec.name )
-        , ( "value", E.string spec.value )
-        , ( "control", encodeControl spec.control )
-        ]
+encodeInput =
+    JC.recordEncode inputCodec
 
 
 encodeControl : Control -> E.Value
@@ -148,10 +155,7 @@ cellDecoder =
 
 inputDecoder : D.Decoder InputSpec
 inputDecoder =
-    D.map3 (\name value control -> { name = name, control = control, value = value })
-        (D.field "name" D.string)
-        (D.field "value" D.string)
-        (D.field "control" controlDecoder)
+    JC.recordDecoder inputCodec
 
 
 controlDecoder : D.Decoder Control

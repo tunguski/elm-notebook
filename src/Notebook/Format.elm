@@ -8,6 +8,7 @@ fixed decimals, integer, percentage and thousands-separated. Pure number→strin
 
 -}
 
+import Enum
 import Notebook.Value as Value
 
 
@@ -20,30 +21,21 @@ type Format
     | Thousands
 
 
+formatEnum : Enum.Enum Format
+formatEnum =
+    derive Enum.Enum Format
+
+
 {-| Every format, for cycling. -}
 all : List Format
 all =
-    [ Auto, Fixed2, Fixed0, Percent, Thousands ]
+    Enum.all formatEnum
 
 
 {-| The next format in the cycle (wraps around). -}
 next : Format -> Format
-next f =
-    case f of
-        Auto ->
-            Fixed2
-
-        Fixed2 ->
-            Fixed0
-
-        Fixed0 ->
-            Percent
-
-        Percent ->
-            Thousands
-
-        Thousands ->
-            Auto
+next =
+    Enum.next formatEnum
 
 
 {-| A short chip label for a format. -}

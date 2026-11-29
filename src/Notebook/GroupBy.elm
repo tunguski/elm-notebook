@@ -32,18 +32,18 @@ type alias Grid =
 
 
 withKey : String -> Spec -> Spec
-withKey name spec =
-    { spec | key = name }
+withKey =
+    #key.set
 
 
 withValue : String -> Spec -> Spec
-withValue name spec =
-    { spec | value = name }
+withValue =
+    #value.set
 
 
 withAgg : Pivot.Agg -> Spec -> Spec
-withAgg agg spec =
-    { spec | agg = agg }
+withAgg =
+    #agg.set
 
 
 {-| A sensible starting spec: a text column to group by, a numeric column to sum. -}

@@ -17,6 +17,7 @@ filtered table.
 
 -}
 
+import Enum
 import Lang exposing (Value(..))
 import Notebook.Value as Value
 
@@ -44,24 +45,29 @@ blank =
 
 
 withCol : String -> Clause -> Clause
-withCol name clause =
-    { clause | col = name }
+withCol =
+    #col.set
 
 
 withOp : Op -> Clause -> Clause
-withOp op clause =
-    { clause | op = op }
+withOp =
+    #op.set
 
 
 withValue : String -> Clause -> Clause
-withValue value clause =
-    { clause | value = value }
+withValue =
+    #value.set
+
+
+opEnum : Enum.Enum Op
+opEnum =
+    derive Enum.Enum Op
 
 
 {-| Every operator, for a picker. -}
 ops : List Op
 ops =
-    [ Contains, Eq, Ne, Gt, Lt, Ge, Le ]
+    Enum.all opEnum
 
 
 {-| A short label for an operator. -}
@@ -92,27 +98,7 @@ opLabel op =
 
 opFromString : String -> Op
 opFromString s =
-    case s of
-        "=" ->
-            Eq
-
-        "≠" ->
-            Ne
-
-        ">" ->
-            Gt
-
-        "<" ->
-            Lt
-
-        "≥" ->
-            Ge
-
-        "≤" ->
-            Le
-
-        _ ->
-            Contains
+    Enum.fromBy opEnum opLabel s |> Maybe.withDefault Contains
 
 
 {-| Keep the rows that satisfy every (configured) clause. -}

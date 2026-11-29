@@ -17,6 +17,7 @@ returned [`Grid`](#Grid).
 
 -}
 
+import Enum
 import Lang exposing (Value(..))
 import Notebook.Value as Value
 
@@ -46,69 +47,46 @@ type alias Row =
     { label : String, cells : List String }
 
 
+aggEnum : Enum.Enum Agg
+aggEnum =
+    derive Enum.Enum Agg
+
+
 {-| All aggregations, for a picker. -}
 aggs : List Agg
 aggs =
-    [ Sum, Count, Mean, Min, Max ]
+    Enum.all aggEnum
 
 
 {-| A short label for an aggregation. -}
 aggLabel : Agg -> String
-aggLabel agg =
-    case agg of
-        Sum ->
-            "Sum"
-
-        Count ->
-            "Count"
-
-        Mean ->
-            "Mean"
-
-        Min ->
-            "Min"
-
-        Max ->
-            "Max"
+aggLabel =
+    Enum.toString aggEnum
 
 
 aggFromString : String -> Agg
 aggFromString s =
-    case s of
-        "Count" ->
-            Count
-
-        "Mean" ->
-            Mean
-
-        "Min" ->
-            Min
-
-        "Max" ->
-            Max
-
-        _ ->
-            Sum
+    Enum.fromString aggEnum s |> Maybe.withDefault Sum
 
 
 withRow : String -> Spec -> Spec
-withRow name spec =
-    { spec | row = name }
+withRow =
+    #row.set
 
 
 withColumn : String -> Spec -> Spec
-withColumn name spec =
-    { spec | column = name }
+withColumn =
+    #column.set
 
 
 withValue : String -> Spec -> Spec
-withValue name spec =
-    { spec | value = name }
+withValue =
+    #value.set
 
 
 withAgg : Agg -> Spec -> Spec
-withAgg agg spec =
-    { spec | agg = agg }
+withAgg =
+    #agg.set
 
 
 {-| A sensible starting spec for a table: a text column for the rows, a different column for the
